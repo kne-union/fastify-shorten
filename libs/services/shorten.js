@@ -38,7 +38,8 @@ module.exports = fp(async (fastify, options) => {
       let attempts = 0;
       const maxAttempts = options.maxAttempts; // 最大尝试次数
       do {
-        shortCode = generateSecureRandomString(options.length);
+        // 入库与查重统一大写，避免大小写不一致导致“永远撞不到”
+        shortCode = generateSecureRandomString(options.length).toUpperCase();
         attempts++;
         if (attempts > maxAttempts) {
           throw new Error('Failed to generate unique short code');
@@ -47,7 +48,7 @@ module.exports = fp(async (fastify, options) => {
       return shortCode;
     };
 
-    const shorten = (await generateUniqueShortCode()).toUpperCase();
+    const shorten = await generateUniqueShortCode();
 
     await models.shorten.create({ target, hash, shorten, expires });
 
